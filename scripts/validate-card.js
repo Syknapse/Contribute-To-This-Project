@@ -17,9 +17,11 @@
  *   rules are fair because the automation is there to guide them in real time.
  */
 
-// Exact placeholder values from the index.html template card
+// Exact placeholder values from cards/template.html (and legacy index.html template)
 const PLACEHOLDERS = {
   name: 'your name',
+  about: ['about you', 'write a sentence or two about yourself.'],
+  handle: 'your handle',
 }
 
 /**
@@ -85,7 +87,7 @@ function validateCard($, { changedFiles = [], mode = 'phase1' } = {}) {
     errors.push('Missing .about element')
   } else {
     const about = aboutEl.text().trim()
-    if (!about || about.toLowerCase() === 'about you') {
+    if (!about || PLACEHOLDERS.about.includes(about.toLowerCase())) {
       errors.push('.about is empty or still contains the template placeholder')
     }
   }
@@ -100,9 +102,15 @@ function validateCard($, { changedFiles = [], mode = 'phase1' } = {}) {
       errors.push('.contact has no links')
     }
     links.each((i, link) => {
-      const href = $(link).attr('href') || ''
-      if (href.includes('your_user_handle')) {
+      const href = ($(link).attr('href') || '').trim()
+      const handle = $(link).text().trim()
+      if (!href) {
+        errors.push(`.contact link ${i + 1} has an empty href`)
+      } else if (href.includes('your_user_handle')) {
         errors.push(`.contact link ${i + 1} still uses the template href (contains "your_user_handle")`)
+      }
+      if (handle.toLowerCase() === PLACEHOLDERS.handle) {
+        errors.push(`.contact link ${i + 1} still uses the template handle ("${handle}")`)
       }
     })
   }
