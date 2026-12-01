@@ -723,5 +723,34 @@
         "text": "Official Git Documentation"
       }
     ]
+  },
+  {
+    "username": "meharbano300-ui",
+    "name": "Samra Amir",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/meharbano300-ui",
+        "handle": "meharbano300-ui"
+      }
+    ],
+    "about": "Full-Stack Web Developer & UI/UX Designer passionate about building modern web applications.",
+    "resources": [
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "React Documentation",
+        "link": "https://react.dev/",
+        "text": "React Official Docs"
+      },
+      {
+        "title": "Tailwind CSS",
+        "link": "https://tailwindcss.com/",
+        "text": "Tailwind CSS Docs"
+      }
+    ]
   }
 ]
