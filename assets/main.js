@@ -30,46 +30,93 @@ fetch('./archive/manifest.json')
 
 // ── card rendering ─────────────────────────────────────────────────────────────
 // Takes the parsed JSON data from one archive file and appends the cards to the
-// contributions grid. Also applies night mode to any newly added cards if active.
+// contributions grid using safe DOM APIs (no raw HTML interpolation).
+
+function isSafeHttpUrl(url) {
+  if (!url) return false
+  try {
+    const parsed = new URL(url, window.location.href)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+function createExternalLink(href, text, title) {
+  const link = document.createElement('a')
+  link.href = isSafeHttpUrl(href) ? href : '#'
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  if (title) link.title = title
+  if (text) link.textContent = text
+  return link
+}
 
 function renderCards(cardDataArray, sourceFile) {
-  const sourceFileUrl = `https://github.com/Syknapse/Contribute-To-This-Project/blob/master/archive/json/${sourceFile}`
+  const sourceFileUrl = `https://github.com/Syknapse/Contribute-To-This-Project/blob/master/archive/json/${encodeURIComponent(sourceFile)}`
+  const fragment = document.createDocumentFragment()
 
-  const cardsHtml = cardDataArray
-    .map(card => {
-      const { username, name, contacts, about, resources } = card
-      return `
-        <div class="card"${username ? ` data-username="${username}"` : ''}>
-          <!-- Fetched from Archive: ${sourceFile} -->
-          <p class="name">${name}</p>
-          <p class="contact">
-            ${contacts
-              .map(
-                contact =>
-                  `<a href="${contact.link}" target="_blank"><i class="${contact.icon}"></i>${contact.handle}</a>`
-              )
-              .join('')}
-          </p>
-          <p class="about">${about}</p>
-          <div class="resources">
-            <p>3 Useful Dev Resources</p>
-            <ul>
-              ${resources
-                .map(
-                  resource =>
-                    `<li><a href="${resource.link}" target="_blank" title="${resource.title}">${resource.text}</a></li>`
-                )
-                .join('')}
-            </ul>
-          </div>
-          <p><small>Fetched From: <a href="${sourceFileUrl}" target="_blank">${sourceFile}</a></small></p>
-        </div>
-      `
-    })
-    .join('')
+  for (const card of cardDataArray) {
+    const { username, name = '', contacts = [], about = '', resources = [] } = card
 
-  const grid = document.getElementById('contributions')
-  grid.insertAdjacentHTML('beforeend', cardsHtml)
+    const cardEl = document.createElement('div')
+    cardEl.className = 'card'
+    if (username) cardEl.dataset.username = username
+
+    const nameEl = document.createElement('p')
+    nameEl.className = 'name'
+    nameEl.textContent = name
+    cardEl.appendChild(nameEl)
+
+    const contactEl = document.createElement('p')
+    contactEl.className = 'contact'
+    for (const contact of contacts) {
+      const link = createExternalLink(contact.link)
+      if (contact.icon) {
+        const icon = document.createElement('i')
+        icon.className = contact.icon
+        icon.setAttribute('aria-hidden', 'true')
+        link.appendChild(icon)
+      }
+      link.appendChild(document.createTextNode(contact.handle || ''))
+      contactEl.appendChild(link)
+    }
+    cardEl.appendChild(contactEl)
+
+    const aboutEl = document.createElement('p')
+    aboutEl.className = 'about'
+    aboutEl.textContent = about
+    cardEl.appendChild(aboutEl)
+
+    if (resources.length > 0) {
+      const resourcesEl = document.createElement('div')
+      resourcesEl.className = 'resources'
+
+      const heading = document.createElement('p')
+      heading.textContent = `${resources.length} Useful Dev ${resources.length === 1 ? 'Resource' : 'Resources'}`
+      resourcesEl.appendChild(heading)
+
+      const list = document.createElement('ul')
+      for (const resource of resources) {
+        const item = document.createElement('li')
+        item.appendChild(createExternalLink(resource.link, resource.text || '', resource.title || ''))
+        list.appendChild(item)
+      }
+      resourcesEl.appendChild(list)
+      cardEl.appendChild(resourcesEl)
+    }
+
+    const sourceP = document.createElement('p')
+    const small = document.createElement('small')
+    small.appendChild(document.createTextNode('Fetched From: '))
+    small.appendChild(createExternalLink(sourceFileUrl, sourceFile))
+    sourceP.appendChild(small)
+    cardEl.appendChild(sourceP)
+
+    fragment.appendChild(cardEl)
+  }
+
+  document.getElementById('contributions').appendChild(fragment)
 }
 
 // ── lazy loading ───────────────────────────────────────────────────────────────
@@ -147,6 +194,7 @@ searchBar.addEventListener(
     Promise.all(remainingFiles.map(file => fetch(`${archiveCardsDirectory}/${file}`).then(response => response.json())))
       .then(results => {
         results.forEach((cardData, index) => renderCards([...cardData].reverse(), remainingFiles[index]))
+        if (searchBar.value.trim()) searchCard()
       })
       .catch(error => console.error('Error loading all archive files:', error))
       .finally(() => {
@@ -213,13 +261,17 @@ document.getElementById('currentYear').innerText = new Date().getFullYear()
 searchBar.addEventListener('input', searchCard)
 
 function clearSearchHighlights() {
-  // Unwrap all <mark> elements, replacing them with their plain text content
+  // Unwrap all <mark> elements, replacing them with plain text nodes
   document.querySelectorAll('mark').forEach(mark => {
-    mark.outerHTML = mark.innerText
+    const parent = mark.parentNode
+    if (!parent) return
+    mark.replaceWith(document.createTextNode(mark.textContent))
+    parent.normalize()
   })
 }
 
 function highlightMatchesInCard(searchValue, cardElement) {
+  if (!searchValue) return
   // Only highlight leaf nodes (elements with no children) that contain the search term
   const escaped = searchValue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const regex = new RegExp(escaped, 'gi')
@@ -227,8 +279,25 @@ function highlightMatchesInCard(searchValue, cardElement) {
     element => element.children.length === 0 && element.textContent.toLowerCase().includes(searchValue)
   )
 
-  if (searchValue.length > 0) {
-    leafNodes.forEach(node => (node.innerHTML = node.textContent.replaceAll(regex, `<mark>$&</mark>`)))
+  for (const node of leafNodes) {
+    const text = node.textContent
+    const fragment = document.createDocumentFragment()
+    let lastIndex = 0
+
+    for (const match of text.matchAll(regex)) {
+      if (match.index > lastIndex) {
+        fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)))
+      }
+      const mark = document.createElement('mark')
+      mark.textContent = match[0]
+      fragment.appendChild(mark)
+      lastIndex = match.index + match[0].length
+    }
+
+    if (lastIndex < text.length) {
+      fragment.appendChild(document.createTextNode(text.slice(lastIndex)))
+    }
+    node.replaceChildren(fragment)
   }
 }
 
@@ -255,6 +324,33 @@ function searchCard() {
 // Falls back to copying the URL to clipboard on unsupported browsers (Firefox).
 
 const shareButton = document.getElementById('shareButton')
+const shareButtonDefaultHtml = shareButton.innerHTML
+let shareFeedbackTimer = null
+
+function legacyCopy(text) {
+  const previousFocus = document.activeElement
+  const field = Object.assign(document.createElement('textarea'), { value: text })
+  field.setAttribute('readonly', '')
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0'
+  document.body.append(field)
+  field.select()
+  try {
+    return document.execCommand('copy')
+  } finally {
+    field.remove()
+    previousFocus?.focus({ preventScroll: true })
+  }
+}
+
+function showShareFeedback(ok) {
+  clearTimeout(shareFeedbackTimer)
+  shareButton.innerHTML = ok
+    ? '<i class="fas fa-check" aria-hidden="true"></i> Copied!'
+    : '<i class="fas fa-xmark" aria-hidden="true"></i> Copy failed'
+  shareFeedbackTimer = setTimeout(() => {
+    shareButton.innerHTML = shareButtonDefaultHtml
+  }, 2000)
+}
 
 shareButton.addEventListener('click', async () => {
   const shareData = {
@@ -271,10 +367,12 @@ shareButton.addEventListener('click', async () => {
     }
   } else {
     // Fallback: copy URL to clipboard
-    await navigator.clipboard.writeText(shareData.url)
-    const original = shareButton.innerHTML
-    shareButton.innerHTML = '<i class="fas fa-check"></i> Copied!'
-    setTimeout(() => (shareButton.innerHTML = original), 2000)
+    try {
+      await navigator.clipboard.writeText(shareData.url)
+      showShareFeedback(true)
+    } catch {
+      showShareFeedback(legacyCopy(shareData.url))
+    }
   }
 })
 
