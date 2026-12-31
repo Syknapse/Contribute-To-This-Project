@@ -752,5 +752,34 @@
         "text": "Tailwind CSS Docs"
       }
     ]
+  },
+  {
+    "username": "zyb0618",
+    "name": "Yibo Zhao",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/zyb0618",
+        "handle": "zyb0618"
+      }
+    ],
+    "about": "AI Web & Motion Designer, AIGC creator & developer (CUCN & MUST). Building interactive 3D web archives, digital heritage museums, and Python creative tools.",
+    "resources": [
+      {
+        "title": "Three.js Documentation",
+        "link": "https://threejs.org/docs/",
+        "text": "Three.js Official Docs"
+      },
+      {
+        "title": "MediaPipe Solutions Guide",
+        "link": "https://ai.google.dev/edge/mediapipe/solutions/guide",
+        "text": "MediaPipe Solutions Guide"
+      },
+      {
+        "title": "Tailwind CSS Docs",
+        "link": "https://tailwindcss.com/docs",
+        "text": "Tailwind CSS Documentation"
+      }
+    ]
   }
 ]
