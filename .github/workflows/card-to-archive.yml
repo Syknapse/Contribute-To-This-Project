@@ -1,91 +1,98 @@
 name: Archive Card
 
-# Primary trigger: workflow_dispatch, dispatched by validate-card-pr.js after
-# polling until the PR is confirmed merged. This is necessary because
-# pull_request_target:[closed] is suppressed when GITHUB_TOKEN performs the merge.
-#
-# workflow_dispatch is also used for manual re-runs if the primary trigger fails.
-# pull_request_target:[closed] is kept as a fallback for manually merged PRs.
+# Produce a reviewable patch from trusted master only. Do not enable
+# pull_request_target, use a deploy key, or push directly to master.
 on:
-  workflow_dispatch:
-    inputs:
-      filename:
-        description: 'Card filename to archive (e.g. syknapse.html)'
-        required: true
-        type: string
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [master]
     paths:
       - 'cards/*.html'
+  workflow_dispatch:
+    inputs:
+      filename:
+        description: 'Contributor card filename already reviewed and merged into master'
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
-# Serialize archive runs so concurrent card merges don't corrupt the archive.
-# cancel-in-progress: false means runs queue rather than cancel each other.
 concurrency:
-  group: archive
+  group: archive-review
   cancel-in-progress: false
 
 jobs:
   archive:
     runs-on: ubuntu-latest
-    # For pull_request_target: only run if the PR was actually merged.
-    # For workflow_dispatch: always run (no PR event to check).
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     steps:
-      - name: Checkout master
+      - name: Checkout trusted master event commit
         uses: actions/checkout@v6
         with:
-          ref: master
+          ref: ${{ github.sha }}
           fetch-depth: 0
-          ssh-key: ${{ secrets.ARCHIVE_DEPLOY_KEY }}
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
+          node-version: '24'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install dependencies without lifecycle hooks
+        run: npm install --ignore-scripts --no-audit --no-fund
 
-      - name: Resolve card filename
-        id: card
+      - name: Run isolated archive regression tests
+        run: node --test scripts/card-to-archive.test.js
+
+      - name: Validate and prepare an archive patch
+        id: archive
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          CARD_FILENAME: ${{ inputs.filename }}
+        shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            # Filename passed directly as input
-            FILENAME="${{ inputs.filename }}"
+          set -euo pipefail
+          declare -a candidates=()
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            [[ "$EVENT_REF" == 'refs/heads/master' ]] || exit 1
+            candidates+=("cards/$CARD_FILENAME")
           else
-            # Detect from PR's changed files (fallback pull_request_target path)
-            FILENAME=$(gh pr view ${{ github.event.pull_request.number }} --json files \
-              --jq '.files[].path' | grep '^cards/' | grep -v 'template\.html' \
-              | xargs -I{} basename {} || true)
-          fi
-          echo "filename=${FILENAME}" >> "$GITHUB_OUTPUT"
-          if [ -z "$FILENAME" ]; then
-            echo "No card filename resolved — skipping."
-          else
-            echo "Card filename: $FILENAME"
+            git diff --name-only -z --diff-filter=AM "$BEFORE_SHA" "$AFTER_SHA" -- cards/ > "$RUNNER_TEMP/archive-candidates"
+            mapfile -d '' -t candidates < "$RUNNER_TEMP/archive-candidates"
           fi
 
-      - name: Archive card
-        if: steps.card.outputs.filename != ''
-        run: |
-          FILE="cards/${{ steps.card.outputs.filename }}"
-          echo "Formatting and archiving $FILE..."
-          npx prettier --write "$FILE"
-          node scripts/card-to-archive.js "${{ steps.card.outputs.filename }}"
+          declare -a archived=()
+          for candidate in "${candidates[@]}"; do
+            [[ "$candidate" =~ ^cards/[A-Za-z0-9_-]+\.html$ ]] || {
+              printf 'Invalid card path; stopping without publishing.\n' >&2
+              exit 1
+            }
+            filename="${candidate#cards/}"
+            if [[ "${filename,,}" == 'template.html' ]]; then
+              echo "The shared template is never archived."
+              continue
+            fi
+            node scripts/card-to-archive.js "$filename"
+            archived+=("$candidate")
+          done
 
-      - name: Commit archived card
-        if: steps.card.outputs.filename != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add archive/json/ archive/manifest.json
-          git add -A cards/
-          git diff --cached --quiet && echo "Nothing to commit" && exit 0
-          git commit -m "archive card: ${{ steps.card.outputs.filename }} [skip ci]"
-          git push
+          if (( ${#archived[@]} == 0 )); then
+            echo 'has_changes=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git add -- archive/json/ archive/manifest.json "${archived[@]}"
+          git diff --cached --check
+          git diff --cached --binary > "$RUNNER_TEMP/archive-review.patch"
+          echo 'has_changes=true' >> "$GITHUB_OUTPUT"
+
+      - name: Upload review patch (no production write)
+        if: steps.archive.outputs.has_changes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/archive-review.patch
+          if-no-files-found: error
+          retention-days: 7
