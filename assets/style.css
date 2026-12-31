@@ -29,13 +29,18 @@
   --ease-out: 0.25s ease-in-out;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   color: var(--color-text);
   background-color: var(--color-bg);
   transition:
     background-color 0.5s,
     color 0.5s;
-  box-sizing: border-box;
   font-family: 'Roboto', arial, sans-serif;
 }
 
@@ -94,6 +99,7 @@ p {
   text-decoration: inherit;
   font-family: system-ui;
   font-size: 1rem;
+  width: auto;
   padding: 1rem 2rem;
   display: flex;
   flex-direction: row;
@@ -104,8 +110,10 @@ p {
 }
 
 #searchbar {
+  min-width: 0;
+  max-width: 100%;
   font-size: 1.1em;
-  width: min(500px, 90vw);
+  width: min(500px, 100%);
   height: 50px;
   text-align: center;
   font-weight: 400;
@@ -129,6 +137,7 @@ p {
 }
 
 #shareButton {
+  min-height: 44px;
   padding: 10px 18px;
   color: var(--white);
   border-radius: 5px;
@@ -152,6 +161,8 @@ p {
 }
 
 .button {
+  box-sizing: border-box;
+  max-width: 100%;
   padding: 16px 22px;
   gap: 8px;
   color: var(--white) !important;
@@ -179,6 +190,7 @@ p {
 }
 
 .container {
+  width: 100%;
   max-width: 1614px;
   margin: auto;
 }
@@ -215,6 +227,7 @@ p {
 .column-left p {
   max-width: 675px;
   line-height: 22px;
+  overflow-wrap: anywhere;
 }
 
 .column-right {
@@ -229,11 +242,13 @@ p {
 }
 
 footer {
-  height: 50px;
+  min-height: 50px;
   text-align: center;
-  line-height: 50px;
+  line-height: 1.5;
   letter-spacing: 2px;
   margin: 16px;
+  padding: 12px 8px;
+  overflow-wrap: anywhere;
 }
 
 /* Card
@@ -269,7 +284,8 @@ footer {
 }
 
 .card p {
-  padding: 8px 24px 8px 24px;
+  padding: 8px 24px;
+  overflow-wrap: anywhere;
 }
 
 .card {
@@ -277,7 +293,8 @@ footer {
   flex-direction: column;
   margin: 20px;
   border-radius: var(--card-radius);
-  width: min(400px, 90vw);
+  width: min(400px, calc(100% - 24px));
+  min-width: 0;
   border: var(--card-border);
   background-color: var(--color-card-bg);
   box-shadow: var(--box-shadow);
@@ -314,7 +331,7 @@ footer {
   background-color: var(--color-surface-alt);
   color: var(--color-text);
   height: 100%;
-  padding-right: 25px;
+  padding: 0 12px 0 0;
   border-radius: 0 0 var(--card-radius) var(--card-radius);
   word-break: break-word;
 }
@@ -351,10 +368,13 @@ footer {
 
 .theme-swatch {
   position: relative;
-  width: 22px;
-  height: 22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid transparent;
+  border: 0;
+  background: transparent !important;
   cursor: pointer;
   padding: 0;
   transition:
@@ -363,14 +383,27 @@ footer {
     box-shadow 0.2s;
 }
 
+.theme-swatch::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: inherit;
+}
+
 .theme-swatch:hover {
   transform: scale(1.25);
 }
 
 .theme-swatch.active {
+  box-shadow: none;
+  transform: scale(1.15);
+}
+
+.theme-swatch.active::before {
   border-color: var(--color-text);
   box-shadow: 0 0 0 1px var(--color-text);
-  transform: scale(1.15);
 }
 
 /* Tooltip: theme name appears above swatch on hover */
@@ -396,21 +429,21 @@ footer {
 }
 
 /* Swatch dot colours — add one entry per theme */
-.theme-swatch[data-theme='candid-orange'] {
+.theme-swatch[data-theme='candid-orange']::before {
   background: linear-gradient(135deg, #fa3d66, #ffbc22);
 }
 
-.theme-swatch[data-theme='mauritius'] {
+.theme-swatch[data-theme='mauritius']::before {
   background: #100633;
   border-color: #ffbc22;
 }
 
-.theme-swatch[data-theme='classic'] {
+.theme-swatch[data-theme='classic']::before {
   background: linear-gradient(135deg, #4fc3f7, #ffe566);
   border-color: #aaa;
 }
 
-.theme-swatch[data-theme='retro'] {
+.theme-swatch[data-theme='retro']::before {
   background: linear-gradient(135deg, #3a6ea5, #d9d9d9);
   border-color: #3a6ea5;
 }
@@ -419,7 +452,7 @@ footer {
   .column {
     flex: 1;
   }
-  .double-column {
+  .column-double {
     flex: 2;
   }
 }
@@ -488,8 +521,70 @@ footer {
 }
 
 @media screen and (max-width: 550px) {
+  .theme-switcher {
+    gap: 4px;
+    margin: 0 8px 12px;
+    padding-top: 8px;
+  }
+
+  .row {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .column-left,
+  .column-right {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+
+  .column-left h1 {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .column-left p {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .column-right {
+    text-align: center;
+  }
+
+  .share-button-container {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .searchContainer {
+    margin: 8px 0;
+    padding: 12px;
+  }
+
+  .card {
+    width: calc(100% - 16px);
+    margin: 8px;
+  }
+
+  .card p {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .resources {
+    padding-right: 8px;
+  }
+
+  footer {
+    letter-spacing: 1px;
+    margin: 12px 8px;
+  }
+
   #topButton {
     width: 2.5rem;
     height: 2.5rem;
+    right: 12px;
+    bottom: 12px;
   }
 }
