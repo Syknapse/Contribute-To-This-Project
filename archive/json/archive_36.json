@@ -781,5 +781,34 @@
         "text": "Tailwind CSS Documentation"
       }
     ]
+  },
+  {
+    "username": "abhiram274",
+    "name": "Abhiram Kosuru",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/abhiram274",
+        "handle": "abhiram274"
+      }
+    ],
+    "about": "Im curious on learning about this computer technology, create Web Applications, Build Softwares, Create Ai Agents, and work with ML Models.",
+    "resources": [
+      {
+        "title": "First Resource",
+        "link": "https://github.com/abhiram274",
+        "text": "GitHub"
+      },
+      {
+        "title": "Second Resource",
+        "link": "https://linkedin.com/in/abhiramkosuru",
+        "text": "LinkedIn"
+      },
+      {
+        "title": "Third Resource",
+        "link": "https://abhiram-portfolio-six.vercel.app/",
+        "text": "Portfolio"
+      }
+    ]
   }
 ]
