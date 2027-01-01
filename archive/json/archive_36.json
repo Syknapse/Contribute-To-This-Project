@@ -839,5 +839,39 @@
         "text": "W3Schools"
       }
     ]
+  },
+  {
+    "username": "priyanshuraj27",
+    "name": "Priyanshu Raj",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/priyanshuraj27",
+        "handle": "priyanshuraj27"
+      },
+      {
+        "icon": "fab fa-linkedin",
+        "link": "https://www.linkedin.com/in/priyanshu-raj-iiitn",
+        "handle": "priyanshu-raj-iiitn"
+      }
+    ],
+    "about": "Full-stack and Flutter developer from IIIT Nagpur. I build AI-powered web and mobile apps and browser extensions\n    for competitive programmers.",
+    "resources": [
+      {
+        "title": "The reference for HTML, CSS and JavaScript",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "Official guides for building apps with Flutter",
+        "link": "https://docs.flutter.dev/",
+        "text": "Flutter Docs"
+      },
+      {
+        "title": "Clear explanations of algorithms and data structures",
+        "link": "https://cp-algorithms.com/",
+        "text": "CP-Algorithms"
+      }
+    ]
   }
 ]
