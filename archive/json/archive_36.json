@@ -873,5 +873,34 @@
         "text": "CP-Algorithms"
       }
     ]
+  },
+  {
+    "username": "prishadoshi",
+    "name": "Prisha",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/prishadoshi",
+        "handle": "GitHub"
+      }
+    ],
+    "about": "Open Source",
+    "resources": [
+      {
+        "title": "Git Documentation",
+        "link": "https://git-scm.com/docs/git/es",
+        "text": "Git Documentation"
+      },
+      {
+        "title": "Stack Overflow",
+        "link": "https://stackoverflow.com/",
+        "text": "Stack Overflow"
+      },
+      {
+        "title": "roadmap.sh",
+        "link": "https://roadmap.sh/",
+        "text": "roadmap.sh"
+      }
+    ]
   }
 ]
