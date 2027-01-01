@@ -325,7 +325,7 @@ cp cards/template.html cards/your-github-username.html
 
 你的卡片将被自动审核，如果一切正确就会被合并。如果机器人发现问题，它会在你的 PR 上留言，准确解释需要修复什么 — 将修复推送到同一分支，它会自动重新检查。
 
-**我的 HTML 文件去哪了？** 一段时间后，提交的卡片会被自动归档以保持仓库轻量。你的 html 文件会自动从 `cards/` 目录中删除，但其数据会保留在归档中。你的卡片仍然会显示在网站上。[了解更多](archive/README.md)。
+**我的 HTML 文件去哪了？** 一段时间后，提交的卡片会被自动归档以保持仓库轻量。你的 html 文件会自动从 `cards/` 目录中删除，但其数据会保留在归档中。你的卡片仍然会显示在网站上。[了解更多](../../archive/README.md)。
 
 [↑ 返回顶部 ↑](#快速访问索引)
 
@@ -356,7 +356,7 @@ cp cards/template.html cards/your-github-username.html
 
 ### 许可证
 
-本项目采用 [MIT 许可证](./LICENSE) 授权。
+本项目采用 [MIT 许可证](../../LICENSE) 授权。
 
 ### 前 100 名贡献者
 
