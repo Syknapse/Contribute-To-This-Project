@@ -1,36 +1,35 @@
-name: Label PR
+name: PR classification
 
-# Runs on pull_request_target so GITHUB_TOKEN has write access to label
-# fork PRs. Only reads file paths — no PR code is checked out or executed.
-
+# Report categories without modifying a fork PR or using privileged tokens.
 on:
-  pull_request_target:
-    types: [opened, synchronize]
+  pull_request:
+    types: [opened, synchronize, reopened]
     branches: [master]
 
 permissions:
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
-  label:
+  classify:
     runs-on: ubuntu-latest
     steps:
-      - name: Apply labels based on changed files
+      - name: Report suggested labels
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
         run: |
-          FILES=$(gh pr view ${{ github.event.pull_request.number }} \
-            --repo ${{ github.repository }} \
-            --json files --jq '.files[].path')
-
-          apply_label() {
-            gh pr edit ${{ github.event.pull_request.number }} \
-              --repo ${{ github.repository }} \
-              --add-label "$1"
-          }
-
-          echo "$FILES" | grep -q '^cards/.*\.html$'  && apply_label "card-submission" || true
-          echo "$FILES" | grep -q '^translations/'    && apply_label "translation"      || true
-          echo "$FILES" | grep -qE '^(docs/|[^/]+\.md$)' && apply_label "documentation" || true
-          echo "$FILES" | grep -qE '^(assets/|scripts/)' && apply_label "enhancement"   || true
-          echo "$FILES" | grep -q '^\.github/'        && apply_label "ci"               || true
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
+            --jq '.[].filename' > "$RUNNER_TEMP/pr-files"
+          {
+            echo 'Suggested labels (maintainers apply them after review):'
+            if grep -q '^cards/' "$RUNNER_TEMP/pr-files"; then echo '- card-submission'; fi
+            if grep -q '^translations/' "$RUNNER_TEMP/pr-files"; then echo '- translation'; fi
+            if grep -qE '^(docs/|[^/]+\.md$)' "$RUNNER_TEMP/pr-files"; then echo '- documentation'; fi
+            if grep -qE '^(assets/|scripts/)' "$RUNNER_TEMP/pr-files"; then echo '- enhancement'; fi
+            if grep -q '^\.github/' "$RUNNER_TEMP/pr-files"; then echo '- ci'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
