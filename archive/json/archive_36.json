@@ -902,5 +902,97 @@
         "text": "roadmap.sh"
       }
     ]
+  },
+  {
+    "username": "iampiligrim",
+    "name": "Martin Piligrim",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/IamPiligrim",
+        "handle": "IamPiligrim"
+      },
+      {
+        "icon": "fas fa-globe",
+        "link": "https://iampiligrim.space/",
+        "handle": "iampiligrim.space"
+      }
+    ],
+    "about": "Fullstack developer & Arch user.",
+    "resources": [
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "ArchWiki",
+        "link": "https://wiki.archlinux.org/",
+        "text": "ArchWiki"
+      },
+      {
+        "title": "Pro Git",
+        "link": "https://git-scm.com/book",
+        "text": "Pro Git book"
+      }
+    ]
+  },
+  {
+    "username": "primz1",
+    "name": "Paul Alo",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/Primz1",
+        "handle": "Primz1"
+      }
+    ],
+    "about": "Hi, I'm Paul. I'm a software engineering student interested in full-stack development, React Native, and applied AI.",
+    "resources": [
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "freeCodeCamp",
+        "link": "https://www.freecodecamp.org/",
+        "text": "freeCodeCamp"
+      },
+      {
+        "title": "React",
+        "link": "https://react.dev/",
+        "text": "React"
+      }
+    ]
+  },
+  {
+    "username": "mingchikuo",
+    "name": "Ming-Chi Kuo",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/mingchikuo",
+        "handle": "mingchikuo"
+      }
+    ],
+    "about": "Software Engineer / PM at TSMC. I build trading indicators, Python engines and AI tools.",
+    "resources": [
+      {
+        "title": "My website",
+        "link": "https://mingchikuo.github.io",
+        "text": "My website"
+      },
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "freeCodeCamp",
+        "link": "https://www.freecodecamp.org",
+        "text": "freeCodeCamp"
+      }
+    ]
   }
 ]
