@@ -83,9 +83,9 @@
 
 |    [阿拉伯语 (عربي)](/translations/README/ARABIC.md)     |  [孟加拉语 (বাংলা)](/translations/README/BANGLA.md)   | [繁体中文 (繁體中文)](/translations/README/CHINESE_TRADITIONAL.md) |          [荷兰语](/translations/README/DUTCH.md)           |              [英语 (English)](/README.md)              |
 | :------------------------------------------------------: | :---------------------------------------------------: | :----------------------------------------------------------------: | :--------------------------------------------------------: | :----------------------------------------------------: |
-|    [法语 (Français)](/translations/README/FRENCH.md)     |   [德语 (Deutsch)](/translations/README/GERMAN.md)    |          [印地语 (हिंदी)](/translations/README/HINDI.md)           |   [意大利语 (Italiano)](/translations/README/ITALIAN.md)   |    [日语 (日本語)](/translations/日本語/README.md)     |
+|    [法语 (Français)](/translations/README/FRENCH.md)     |   [德语 (Deutsch)](/translations/README/GERMAN.md)    |           [印地语 (हिंदी)](/translations/README/HINDI.md)           |   [意大利语 (Italiano)](/translations/README/ITALIAN.md)   |    [日语 (日本語)](/translations/日本語/README.md)     |
 |     [韩语 (한국어)](/translations/README/KOREAN.md)      |   [波兰语 (Polski)](/translations/README/POLISH.md)   |    [葡萄牙语 (Portuguese)](/translations/README/PORTUGUESE.md)     |     [俄语 (Русский)](/translations/README/RUSSIAN.md)      | [塞尔维亚语 (Српски)](/translations/README/SERBIAN.md) |
-| [索马里语 (Af-Soomaali)](/translations/README/SOMALI.md) | [西班牙语 (Español)](/translations/README/SPANISH.md) |        [土耳其语 (Türkçe)](/translations/README/TURKISH.md)        | [乌克兰语 (українська)](/translations/README/UKRAINIAN.md) |   [乌尔都语 (اُردُو)](/translations/README/URDU.md)    |
+| [索马里语 (Af-Soomaali)](/translations/README/SOMALI.md) | [西班牙语 (Español)](/translations/README/SPANISH.md) |        [土耳其语 (Türkçe)](/translations/README/TURKISH.md)        | [乌克兰语 (українська)](/translations/README/UKRAINIAN.md) |    [乌尔都语 (اُردُو)](/translations/README/URDU.md)     |
 |   [挪威语 (Norsk)](/translations/README/NORWEGIAN.md)    |   [马拉雅拉姆语](/translations/README/MALAYALAM.md)   |                                                                    |                                                            |                                                        |
 
 > 欢迎翻译项目文档。阅读[`翻译指南`](/translations/README.md)来贡献。
