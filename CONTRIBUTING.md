@@ -16,7 +16,7 @@ The full tutorial is in the [README](README.md). Here's the short version:
 4. Fill in your card with your details.
 5. Commit, push, and open a pull request.
 
-A bot will automatically check your PR. If everything looks good it will be merged for you — no waiting around.
+An automated check validates your PR; a maintainer reviews and merges it when ready.
 
 ---
 
@@ -29,16 +29,16 @@ The bot checks for these things when you submit. Reading this list before you op
 - Your PR must only change one file: `cards/your-github-username.html`
 - The filename must be your actual GitHub username — only letters, numbers, hyphens, and underscores, ending in `.html`
 - Don't submit `cards/template.html` itself — make a copy of it first
-- Don't change `index.html` or any other file. If you do, the bot will explain the new flow and close the PR
+- Don't change `index.html` or any other file. If you do, the check will flag the additional changes; update the same PR
 
 **The card content:**
 
 - **Name** — must be filled in, not left as `"Your name"`
 - **About** — must be filled in, not left as the placeholder text
-- **Contact** — at least one link, with a real URL (not `your_user_handle`)
+- **Contact** — at least one real link to your own public GitHub profile (not `your_user_handle`)
 - **Resources** — optional, but if you include them each one needs a real link, not `#`. Maximum 5
 
-That is genuinely it. As long as those things are in order, the bot will merge your card automatically.
+Keep to the template and your own card. Passing validation makes it ready for maintainer review, not an automatic merge.
 
 ---
 
@@ -46,14 +46,14 @@ That is genuinely it. As long as those things are in order, the bot will merge y
 
 Once you open a pull request, a bot runs a validation check on your card. This usually takes less than a minute.
 
-- **If your card is valid** — the bot merges the PR automatically and you'll get a GitHub notification. Your card will be live on the [project page](https://syknapse.github.io/Contribute-To-This-Project/) shortly after.
-- **If something needs fixing** — the bot will leave a comment on your PR listing exactly what the issue is and how to fix it.
+- **If your card is valid** — a maintainer reviews and merges the PR when ready; you'll get a GitHub notification. Your card will be live on the [project page](https://syknapse.github.io/Contribute-To-This-Project/) shortly after.
+- **If something needs fixing** — the validation check or maintainer comment explains what needs fixing.
 
 ---
 
 ## My PR was flagged — what do I do?
 
-Read the bot's comment carefully. It will tell you specifically what needs fixing.
+Open the failed check or read the maintainer's comment to see what needs fixing.
 
 Once you know what to change:
 
@@ -94,12 +94,12 @@ This signals your intent so no one else starts the same work in parallel. **You 
 
 ### What to expect from review
 
-PRs are reviewed by maintainers as time allows. If changes are requested, the bot will mark the PR and leave a comment. If a PR receives no activity for 30 days it may be closed by the stale bot — you can always reopen it.
+PRs are reviewed by maintainers as time allows. If changes are requested, a maintainer will explain the requested changes. If a PR receives no activity for 30 days it may be closed by the stale bot — you can always reopen it.
 
 ### What is out of scope
 
 - Changes to the core card template structure (`cards/template.html`)
-- Changes that affect the auto-merge or archive pipeline without prior maintainer discussion
+- Changes that affect the validation or archive pipeline without prior maintainer discussion
 - Large refactors or new dependencies without a linked issue and prior agreement
 
 ---

@@ -306,7 +306,7 @@ _Estimated time: Less than 30 minutes_.
 
 - Don't be fazed by all the options. You only need to do these three steps for now.
 - Leave the option `Allow edits from maintainers` ticked.
-- Now a _Pull Request_ will be sent to the project. A bot will automatically check your card and, if everything looks good, merge it for you. You will get a GitHub notification when it is done.
+- Now a _Pull Request_ will be sent to the project. An automated check will validate your card. A maintainer reviews the result and merges it when ready. You will get a GitHub notification when it is done.
 
 [↑ Go to top ↑](#quick-access-index)
 
@@ -318,9 +318,9 @@ That's it. You have done it! You have now contributed to open source on GitHub.
 
 You have added code to a live web page: [https://syknapse.github.io/Contribute-To-This-Project](https://syknapse.github.io/Contribute-To-This-Project)
 
-Your card will be automatically reviewed and merged if everything is correct. If the bot finds an issue it will leave a comment on your PR explaining exactly what needs fixing — push the fix to the same branch and it will re-check automatically.
+Your card receives an automated validation check followed by maintainer review. If validation fails, see the check output or a maintainer's comment for guidance. Push the fix to the same branch; the check runs again automatically.
 
-**Where did my HTML file go?** After a while, submitted cards are automatically archived to keep the repository lightweight. Your html file will be automatically removed from the `cards/` directory, but its data is conserved in the archive. Your card still appears on the site. [Find out more](archive/README.md).
+**Where did my HTML file go?** After merge, a read-only workflow prepares an archive patch for maintainer review. Once published, your HTML file is removed from the `cards/` directory, but its data and Git history are preserved. Your card still appears on the site. [Find out more](archive/README.md).
 
 [↑ Go to top ↑](#quick-access-index)
 
