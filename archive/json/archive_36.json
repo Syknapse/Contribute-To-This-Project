@@ -810,5 +810,34 @@
         "text": "Portfolio"
       }
     ]
+  },
+  {
+    "username": "pavnii7890",
+    "name": "Pavni",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://www.github.com/Pavnii7890",
+        "handle": "Pavnii7890"
+      }
+    ],
+    "about": "I am a student learning to code and use GitHub.",
+    "resources": [
+      {
+        "title": "Web development guides",
+        "link": "https://developer.mozilla.org",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "Free coding lessons",
+        "link": "https://www.freecodecamp.org",
+        "text": "freeCodeCamp"
+      },
+      {
+        "title": "Easy tutorials",
+        "link": "https://www.w3schools.com",
+        "text": "W3Schools"
+      }
+    ]
   }
 ]
