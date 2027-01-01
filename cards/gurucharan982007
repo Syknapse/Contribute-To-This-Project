@@ -1,0 +1,16 @@
+<div class="card">
+  <p class="name">Gurucharan</p>
+  <p class="contact">
+    <i class="fab fa-github"></i>
+    <a href="https://github.com" target="_blank">gurucharan982007</a>
+  </p>
+  <p class="about">Aspiring Software Developer learning Open Source.</p>
+  <div class="resources">
+    <p><i class="fas fa-code"></i> Development</p>
+    <ul>
+      <li>
+        <a href="https://github.com" target="_blank" title="GitHub">GitHub Profile</a>
+      </li>
+    </ul>
+  </div>
+</div>
