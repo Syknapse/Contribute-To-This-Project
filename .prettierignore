@@ -1,6 +1,5 @@
-# Card files are auto-formatted by card-to-archive.yml after merge.
-# Excluding them here prevents CI from failing on fork PRs (where the
-# prettier action can't write back to the contributor's branch).
+# Card fragments receive structural validation and a reviewed archive conversion.
+# Keep formatting advisory for first-time contributors; never auto-push to forks.
 cards/*.html
 
 # Archive data files — auto-generated, never format manually

@@ -1,44 +1,44 @@
 name: Validate Card PR
 
-# pull_request_target runs in the base-repo context so GITHUB_TOKEN has
-# write permission even for fork PRs (needed to post comments and merge).
-# Security: we check out master only — no PR code runs on the runner.
-# The card HTML is fetched via gh api in the script, not via checkout.
+# Fork content is data only. No secrets, comments, automatic merges or pushes.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
     branches: [master]
     paths:
-      - 'cards/*.html'
+      - 'cards/**'
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: card-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Checkout master (scripts from master only — no PR code)
+      - name: Checkout trusted base revision
         uses: actions/checkout@v6
-        # Default ref for pull_request_target is the base branch (master).
-        # Do NOT override with github.event.pull_request.head.sha here —
-        # that would allow PR code to run with write permissions.
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
+          node-version: '24'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install trusted dependencies without lifecycle hooks
+        run: npm install --ignore-scripts --no-audit --no-fund
 
-      - name: Validate card and merge or comment
+      - name: Run trusted intake and archive regression tests
+        run: node --test scripts/validate-card-pr.test.js scripts/card-to-archive.test.js
+
+      - name: Validate intake against trusted archive
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/validate-card-pr.js
