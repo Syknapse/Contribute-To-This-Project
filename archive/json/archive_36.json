@@ -752,5 +752,247 @@
         "text": "Tailwind CSS Docs"
       }
     ]
+  },
+  {
+    "username": "zyb0618",
+    "name": "Yibo Zhao",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/zyb0618",
+        "handle": "zyb0618"
+      }
+    ],
+    "about": "AI Web & Motion Designer, AIGC creator & developer (CUCN & MUST). Building interactive 3D web archives, digital heritage museums, and Python creative tools.",
+    "resources": [
+      {
+        "title": "Three.js Documentation",
+        "link": "https://threejs.org/docs/",
+        "text": "Three.js Official Docs"
+      },
+      {
+        "title": "MediaPipe Solutions Guide",
+        "link": "https://ai.google.dev/edge/mediapipe/solutions/guide",
+        "text": "MediaPipe Solutions Guide"
+      },
+      {
+        "title": "Tailwind CSS Docs",
+        "link": "https://tailwindcss.com/docs",
+        "text": "Tailwind CSS Documentation"
+      }
+    ]
+  },
+  {
+    "username": "abhiram274",
+    "name": "Abhiram Kosuru",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/abhiram274",
+        "handle": "abhiram274"
+      }
+    ],
+    "about": "Im curious on learning about this computer technology, create Web Applications, Build Softwares, Create Ai Agents, and work with ML Models.",
+    "resources": [
+      {
+        "title": "First Resource",
+        "link": "https://github.com/abhiram274",
+        "text": "GitHub"
+      },
+      {
+        "title": "Second Resource",
+        "link": "https://linkedin.com/in/abhiramkosuru",
+        "text": "LinkedIn"
+      },
+      {
+        "title": "Third Resource",
+        "link": "https://abhiram-portfolio-six.vercel.app/",
+        "text": "Portfolio"
+      }
+    ]
+  },
+  {
+    "username": "pavnii7890",
+    "name": "Pavni",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://www.github.com/Pavnii7890",
+        "handle": "Pavnii7890"
+      }
+    ],
+    "about": "I am a student learning to code and use GitHub.",
+    "resources": [
+      {
+        "title": "Web development guides",
+        "link": "https://developer.mozilla.org",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "Free coding lessons",
+        "link": "https://www.freecodecamp.org",
+        "text": "freeCodeCamp"
+      },
+      {
+        "title": "Easy tutorials",
+        "link": "https://www.w3schools.com",
+        "text": "W3Schools"
+      }
+    ]
+  },
+  {
+    "username": "priyanshuraj27",
+    "name": "Priyanshu Raj",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/priyanshuraj27",
+        "handle": "priyanshuraj27"
+      },
+      {
+        "icon": "fab fa-linkedin",
+        "link": "https://www.linkedin.com/in/priyanshu-raj-iiitn",
+        "handle": "priyanshu-raj-iiitn"
+      }
+    ],
+    "about": "Full-stack and Flutter developer from IIIT Nagpur. I build AI-powered web and mobile apps and browser extensions\n    for competitive programmers.",
+    "resources": [
+      {
+        "title": "The reference for HTML, CSS and JavaScript",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "Official guides for building apps with Flutter",
+        "link": "https://docs.flutter.dev/",
+        "text": "Flutter Docs"
+      },
+      {
+        "title": "Clear explanations of algorithms and data structures",
+        "link": "https://cp-algorithms.com/",
+        "text": "CP-Algorithms"
+      }
+    ]
+  },
+  {
+    "username": "prishadoshi",
+    "name": "Prisha",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/prishadoshi",
+        "handle": "GitHub"
+      }
+    ],
+    "about": "Open Source",
+    "resources": [
+      {
+        "title": "Git Documentation",
+        "link": "https://git-scm.com/docs/git/es",
+        "text": "Git Documentation"
+      },
+      {
+        "title": "Stack Overflow",
+        "link": "https://stackoverflow.com/",
+        "text": "Stack Overflow"
+      },
+      {
+        "title": "roadmap.sh",
+        "link": "https://roadmap.sh/",
+        "text": "roadmap.sh"
+      }
+    ]
+  },
+  {
+    "username": "iampiligrim",
+    "name": "Martin Piligrim",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/IamPiligrim",
+        "handle": "IamPiligrim"
+      },
+      {
+        "icon": "fas fa-globe",
+        "link": "https://iampiligrim.space/",
+        "handle": "iampiligrim.space"
+      }
+    ],
+    "about": "Fullstack developer & Arch user.",
+    "resources": [
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "ArchWiki",
+        "link": "https://wiki.archlinux.org/",
+        "text": "ArchWiki"
+      },
+      {
+        "title": "Pro Git",
+        "link": "https://git-scm.com/book",
+        "text": "Pro Git book"
+      }
+    ]
+  },
+  {
+    "username": "primz1",
+    "name": "Paul Alo",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/Primz1",
+        "handle": "Primz1"
+      }
+    ],
+    "about": "Hi, I'm Paul. I'm a software engineering student interested in full-stack development, React Native, and applied AI.",
+    "resources": [
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "freeCodeCamp",
+        "link": "https://www.freecodecamp.org/",
+        "text": "freeCodeCamp"
+      },
+      {
+        "title": "React",
+        "link": "https://react.dev/",
+        "text": "React"
+      }
+    ]
+  },
+  {
+    "username": "mingchikuo",
+    "name": "Ming-Chi Kuo",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/mingchikuo",
+        "handle": "mingchikuo"
+      }
+    ],
+    "about": "Software Engineer / PM at TSMC. I build trading indicators, Python engines and AI tools.",
+    "resources": [
+      {
+        "title": "My website",
+        "link": "https://mingchikuo.github.io",
+        "text": "My website"
+      },
+      {
+        "title": "MDN Web Docs",
+        "link": "https://developer.mozilla.org",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "freeCodeCamp",
+        "link": "https://www.freecodecamp.org",
+        "text": "freeCodeCamp"
+      }
+    ]
   }
 ]

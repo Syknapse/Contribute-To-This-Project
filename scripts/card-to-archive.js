@@ -1,171 +1,173 @@
-// Converts a contributor card file (cards/[username].html) into the JSON archive format.
-// Called by the card-to-archive GitHub Action after a card PR is merged.
-//
-// Usage: node scripts/card-to-archive.js <filename>
-//   e.g. node scripts/card-to-archive.js syknapse.html
-//
-// The script:
-//   1. Reads cards/<filename>, parses the card div
-//   2. Extracts GitHub username (from filename), name, contacts, about, resources
-//   3. Upserts: removes any existing entry for this username before appending
-//   4. Appends to the latest archive JSON (creates a new file if latest has >=50 entries)
-//   5. Regenerates archive/manifest.json (file list + total card count)
-//   6. Deletes cards/<filename>
+// Convert exactly one validated contributor card to the JSON archive.
+// The caller must use a trusted checkout and commit the complete result together.
+// Existing entries are immutable: updates or conflicts require a reviewed migration.
+
+'use strict'
 
 const fs = require('fs')
 const path = require('path')
 const cheerio = require('cheerio')
+const { validateCard } = require('./validate-card')
 
-// ── paths ──────────────────────────────────────────────────────────────────────
 const CARDS_DIR = 'cards'
 const ARCHIVE_DIR = 'archive/json'
 const MANIFEST = 'archive/manifest.json'
 const MAX_ENTRIES_PER_FILE = 50
 
-// ── args ───────────────────────────────────────────────────────────────────────
-const filename = process.argv[2]
-if (!filename) {
-  console.error('Usage: node card-to-archive.js <filename>')
-  console.error('Example: node card-to-archive.js syknapse.html')
-  process.exit(1)
+function requireSafeLink(href) {
+  if (typeof href !== 'string' || /[<>"\x00-\x1f]/.test(href)) throw new Error('Invalid link')
+  const url = new URL(href)
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid link')
+  return url
 }
 
-const cardPath = path.join(CARDS_DIR, filename)
-if (!fs.existsSync(cardPath)) {
-  console.error(`File not found: ${cardPath}`)
-  process.exit(1)
+function safeText(value, attribute = false) {
+  if (typeof value !== 'string' || /[<>\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value) || (attribute && value.includes('"'))) {
+    throw new Error('Unsafe card field')
+  }
+  return value
 }
 
-// The filename is enforced by validate-card-pr.js to match the PR author's GitHub handle,
-// so it is the authoritative source of truth for the contributor's GitHub username.
-const username = path.basename(filename, '.html').toLowerCase()
+function loadCard(filename, username) {
+  const cardPath = path.join(CARDS_DIR, filename)
+  if (!fs.lstatSync(cardPath).isFile()) throw new Error('Card must be a regular file')
+  const $ = cheerio.load(fs.readFileSync(cardPath, 'utf-8'), null, false)
+  const roots = $.root().children()
+  if (roots.length !== 1 || !roots.first().is('div.card')) throw new Error('Expected exactly one card fragment')
+  const result = validateCard($, { mode: 'phase2' })
+  if (!result.valid) throw new Error(result.errors.join('; '))
+  const card = $('.card')
+  if (!card.is('div') || ['.name', '.contact', '.about'].some(field => card.find(field).length !== 1)) {
+    throw new Error('Card fields do not match the template')
+  }
+  if (card.find('.resources').length > 1) throw new Error('Multiple resource sections')
 
-// ── extraction helpers (ported from archive/archive_cards_script.js) ───────────
-function extractContactDetails($, contactElement) {
-  const contactDetails = []
-  const contactLinks = contactElement.find('a')
-
-  contactLinks.each((index, link) => {
-    const iconElement = $(link).prev().is('i') ? $(link).prev('i') : $(link).find('i')
-    const icon = iconElement.attr('class')
-    const url = $(link).attr('href')
-    const handle = $(link).text().trim()
-
-    contactDetails.push({ icon, link: url, handle })
+  let ownProfile = false
+  const contacts = []
+  card.find('.contact a').each((_, link) => {
+    const href = $(link).attr('href')
+    const url = requireSafeLink(href)
+    if (
+      ['github.com', 'www.github.com'].includes(url.hostname) &&
+      url.pathname.replace(/\/$/, '').toLowerCase() === '/' + username
+    )
+      ownProfile = true
+    const icon = $(link).prev().is('i') ? $(link).prev('i') : $(link).find('i')
+    contacts.push({
+      icon: safeText(icon.attr('class') || '', true),
+      link: href,
+      handle: safeText($(link).text().trim()),
+    })
   })
+  if (!ownProfile) throw new Error('Card must link to the filename owner’s public GitHub profile')
 
-  return contactDetails
-}
-
-function extractResourceDetails($, resourcesElement) {
   const resources = []
-  const resourceElements = resourcesElement.find('li')
-
-  resourceElements.each((index, element) => {
-    const linkElement = $(element).find('a')
+  card.find('.resources li').each((_, item) => {
+    const link = $(item).find('a')
+    if (link.length !== 1) throw new Error('Each resource must have exactly one link')
+    const href = link.attr('href')
+    requireSafeLink(href)
     resources.push({
-      title: linkElement.attr('title') || '',
-      link: linkElement.attr('href') || '',
-      text: linkElement.text().trim() || '',
+      title: safeText(link.attr('title') || '', true),
+      link: href,
+      text: safeText(link.text().trim()),
     })
   })
 
-  return resources
-}
-
-// ── parse card ─────────────────────────────────────────────────────────────────
-const html = fs.readFileSync(cardPath, 'utf-8')
-const $ = cheerio.load(html)
-const $card = $('.card')
-
-if ($card.length === 0) {
-  console.error(`No .card element found in ${cardPath}`)
-  process.exit(1)
-}
-
-const card = {
-  username,
-  name: $card.find('.name').text().trim(),
-  contacts: extractContactDetails($, $card.find('.contact')),
-  about: $card.find('.about').text().trim(),
-  resources: extractResourceDetails($, $card.find('.resources')),
-}
-
-console.log(`📇 Parsed card for: ${card.name} (@${username})`)
-
-// ── upsert: remove any existing archive entry for this username ────────────────
-// If the contributor already has a card in the archive (e.g. they opened a new PR
-// to fix a mistake), remove the old entry before appending the new one.
-const allArchiveFiles = fs
-  .readdirSync(ARCHIVE_DIR)
-  .filter(f => f.match(/^archive_\d+\.json$/))
-  .sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]))
-
-for (const archiveFile of allArchiveFiles) {
-  const filePath = path.join(ARCHIVE_DIR, archiveFile)
-  const entries = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
-  const idx = entries.findIndex(entry => entry.username === username)
-  if (idx !== -1) {
-    entries.splice(idx, 1)
-    fs.writeFileSync(filePath, JSON.stringify(entries, null, 2))
-    console.log(`🔄 Removed existing entry for "${username}" from ${archiveFile} — will be replaced with updated card`)
-    break
+  return {
+    username,
+    name: safeText(card.find('.name').text().trim()),
+    contacts,
+    about: safeText(card.find('.about').text().trim()),
+    resources,
   }
 }
 
-// ── determine target archive file ──────────────────────────────────────────────
-const archiveFiles = fs
-  .readdirSync(ARCHIVE_DIR)
-  .filter(f => f.match(/^archive_\d+\.json$/))
-  .sort((a, b) => {
-    const n = f => parseInt(f.match(/\d+/)[0])
-    return n(a) - n(b)
+function archive(filename) {
+  if (!/^[a-zA-Z0-9_-]+\.html$/.test(filename || '') || filename.toLowerCase() === 'template.html') {
+    throw new Error('Only a contributor’s own named HTML card may be archived')
+  }
+  const username = path.basename(filename, '.html').toLowerCase()
+  const cardPath = path.join(CARDS_DIR, filename)
+  const card = loadCard(filename, username)
+
+  // Validate every archive before changing anything; preserve legacy duplicates
+  // and incomplete entries exactly as they are.
+  const files = fs
+    .readdirSync(ARCHIVE_DIR)
+    .filter(file => /^archive_\d+\.json$/.test(file))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+  if (files.some((file, index) => file !== `archive_${index + 1}.json`))
+    throw new Error('Non-contiguous archive volumes')
+  const oldManifest = fs.readFileSync(MANIFEST)
+  const manifest = JSON.parse(oldManifest)
+  const volumes = files.map(file => {
+    const entries = JSON.parse(fs.readFileSync(path.join(ARCHIVE_DIR, file), 'utf8'))
+    if (!Array.isArray(entries) || entries.some(entry => !entry || typeof entry !== 'object' || Array.isArray(entry))) {
+      throw new Error(`Invalid archive: ${file}`)
+    }
+    return entries
   })
-
-let targetPath
-let newFileCreated = false
-
-if (archiveFiles.length === 0) {
-  targetPath = path.join(ARCHIVE_DIR, 'archive_1.json')
-  fs.writeFileSync(targetPath, '[]')
-  newFileCreated = true
-  console.log('📂 Created archive_1.json')
-} else {
-  const latestFile = archiveFiles[archiveFiles.length - 1]
-  const latestPath = path.join(ARCHIVE_DIR, latestFile)
-  const entries = JSON.parse(fs.readFileSync(latestPath, 'utf-8'))
-
-  if (entries.length >= MAX_ENTRIES_PER_FILE) {
-    const nextNumber = archiveFiles.length + 1
-    targetPath = path.join(ARCHIVE_DIR, `archive_${nextNumber}.json`)
-    fs.writeFileSync(targetPath, '[]')
-    newFileCreated = true
-    console.log(`📂 Created archive_${nextNumber}.json`)
-  } else {
-    targetPath = latestPath
+  const total = volumes.reduce((sum, entries) => sum + entries.length, 0)
+  if (JSON.stringify(manifest.files) !== JSON.stringify(files) || manifest.totalArchivedCards !== total) {
+    throw new Error('Archive manifest is inconsistent; stop before writing')
   }
+
+  const existing = volumes
+    .flat()
+    .filter(entry => typeof entry.username === 'string' && entry.username.toLowerCase() === username)
+  if (existing.length > 0) {
+    throw new Error('Username already archived; use a reviewed update instead of overwriting historical data')
+  }
+  const lastEntries = volumes[volumes.length - 1] || []
+  const createVolume = files.length === 0 || lastEntries.length >= MAX_ENTRIES_PER_FILE
+  const targetFile = createVolume ? `archive_${files.length + 1}.json` : files[files.length - 1]
+  const target = path.join(ARCHIVE_DIR, targetFile)
+  const previousTarget = createVolume ? null : fs.readFileSync(target)
+  const nextEntries = [...(createVolume ? [] : lastEntries), card]
+  const nextManifest = {
+    ...manifest,
+    files: createVolume ? [...files, targetFile] : files,
+    totalArchivedCards: total + 1,
+  }
+
+  // Stage both new JSON documents locally and publish only a complete result.
+  // The source remains untouched on any failure; only the successful Git commit
+  // should make the archive update and source removal visible.
+  const staging = fs.mkdtempSync(path.join(ARCHIVE_DIR, '.archive-stage-'))
+  const targetTemp = path.join(staging, 'volume.json')
+  const manifestTemp = path.join(staging, 'manifest.json')
+  let targetReplaced = false
+  let manifestReplaced = false
+  try {
+    fs.writeFileSync(targetTemp, JSON.stringify(nextEntries, null, 2), { flag: 'wx' })
+    fs.writeFileSync(manifestTemp, JSON.stringify(nextManifest, null, 2), { flag: 'wx' })
+    fs.renameSync(targetTemp, target)
+    targetReplaced = true
+    fs.renameSync(manifestTemp, MANIFEST)
+    manifestReplaced = true
+    if (
+      JSON.stringify(JSON.parse(fs.readFileSync(target))) !== JSON.stringify(nextEntries) ||
+      JSON.stringify(JSON.parse(fs.readFileSync(MANIFEST))) !== JSON.stringify(nextManifest)
+    )
+      throw new Error('Archive read-back failed')
+    fs.unlinkSync(cardPath)
+  } catch (error) {
+    if (manifestReplaced) fs.writeFileSync(MANIFEST, oldManifest)
+    if (targetReplaced) {
+      if (previousTarget === null) fs.unlinkSync(target)
+      else fs.writeFileSync(target, previousTarget)
+    }
+    throw error
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true })
+  }
+  console.log(`Archived ${username}; preserved ${total} existing records, new total ${total + 1}`)
 }
 
-// ── append card ────────────────────────────────────────────────────────────────
-const existing = JSON.parse(fs.readFileSync(targetPath, 'utf-8'))
-existing.push(card)
-fs.writeFileSync(targetPath, JSON.stringify(existing, null, 2))
-console.log(`✅ Appended card to ${path.basename(targetPath)} (${existing.length} entries)`)
-
-// ── update manifest.json (always regenerate from filesystem) ──────────────────
-const allFiles = fs
-  .readdirSync(ARCHIVE_DIR)
-  .filter(f => f.match(/^archive_\d+\.json$/))
-  .sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]))
-
-let totalArchivedCards = 0
-for (const file of allFiles) {
-  totalArchivedCards += JSON.parse(fs.readFileSync(path.join(ARCHIVE_DIR, file), 'utf-8')).length
+try {
+  archive(process.argv[2])
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
 }
-
-fs.writeFileSync(MANIFEST, JSON.stringify({ files: allFiles, totalArchivedCards }, null, 2))
-console.log(`📋 Updated manifest.json → ${allFiles.length} files, ${totalArchivedCards} cards`)
-
-// ── delete the card file ───────────────────────────────────────────────────────
-fs.unlinkSync(cardPath)
-console.log(`🗑️  Deleted ${cardPath}`)
