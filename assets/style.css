@@ -488,6 +488,23 @@ footer {
 }
 
 @media screen and (max-width: 550px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+    height: auto;
+  }
+
+  a,
+  button {
+    min-height: 44px;
+  }
+
   #topButton {
     width: 2.5rem;
     height: 2.5rem;
