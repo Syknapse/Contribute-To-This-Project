@@ -994,5 +994,63 @@
         "text": "freeCodeCamp"
       }
     ]
+  },
+  {
+    "username": "kartik-772",
+    "name": "Kartik Banswal",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://www.github.com/KarTik-772",
+        "handle": "KarTik-772"
+      }
+    ],
+    "about": "I am a student and aspiring software developer passionate about web development, open-source and problem solving.",
+    "resources": [
+      {
+        "title": "First Resource",
+        "link": "https://git-scm.com/docs/git",
+        "text": "Git Documentation"
+      },
+      {
+        "title": "Second Resource",
+        "link": "https://developer.mozilla.org/en-US/",
+        "text": "MDN"
+      },
+      {
+        "title": "Third Resource",
+        "link": "https://getbootstrap.com/docs/4.1/getting-started/introduction/",
+        "text": "Bootstrap Documentation"
+      }
+    ]
+  },
+  {
+    "username": "dakshambaliya999-jpg",
+    "name": "Daksh Ambaliya",
+    "contacts": [
+      {
+        "icon": "fab fa-github",
+        "link": "https://github.com/dakshambaliya999-jpg",
+        "handle": "MY GIT PROFILE"
+      }
+    ],
+    "about": "Software developer building clean, reliable code. Exploring new technologies, open-source projects, and practical problem-solving.",
+    "resources": [
+      {
+        "title": "First Resource",
+        "link": "https://www.freecodecamp.org/",
+        "text": "Free Coded Camp"
+      },
+      {
+        "title": "Second Resource",
+        "link": "https://developer.mozilla.org/en-US/",
+        "text": "MDN Web Docs"
+      },
+      {
+        "title": "Third Resource",
+        "link": "https://pll.harvard.edu/course/cs50-introduction-computer-science",
+        "text": "HARVARD CS50"
+      }
+    ]
   }
 ]
